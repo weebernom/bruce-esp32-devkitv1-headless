@@ -1,0 +1,25 @@
+bruce-esp32-devkitv1-headless
+==============================
+
+This project is a derivative work of Bruce, a firmware for ESP32 devices.
+
+  Bruce — https://github.com/pr3y/Bruce
+  Copyright (c) the Bruce authors and contributors
+  Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0)
+
+Because Bruce is licensed under the AGPL-3.0, this project — which modifies and
+extends Bruce source and reuses its functions — is also distributed under the
+AGPL-3.0. See the LICENSE file for the full text.
+
+The firmware changes in this repository are provided as patches to be applied on
+top of an upstream Bruce checkout. The original Bruce source is NOT redistributed
+here; obtain it from the upstream repository above.
+
+Original material added by this project (the headless serial command wrappers,
+the ESP32-Headless board target, the enlarged partition table, the WebUI edits,
+the build-memory fixes, and the local serial control panel `bruce_panel.py`) is
+likewise released under the AGPL-3.0.
+
+Authorized-use notice: this software includes offensive security capabilities.
+Use it only on networks and devices you own or are explicitly authorized to test.
+See docs/AUTHORIZED_USE.md.

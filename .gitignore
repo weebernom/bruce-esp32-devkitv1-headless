@@ -1,0 +1,6 @@
+# build artifacts
+*.log
+.pio/
+build*.log
+# local firmware binaries (use Releases for prebuilt .bin)
+*.bin
