@@ -223,7 +223,7 @@ const TABS = [
    {t:"warn",h:"The attacks below transmit. Only use on networks/devices you own or are authorized to test."},
    {t:"form",h:"Beacon spam (fake SSIDs)",fields:[["Seconds","s","20"]],mk:v=>`wifi beacon ${v.s||20}`,btn:"Start beacon spam"},
    {t:"form",h:"Deauth a network",fields:[["BSSID","b"],["Channel","ch"],["Seconds","s","20"]],mk:v=>`wifi deauth ${v.b} ${v.ch} ${v.s||20}`,btn:"Start deauth"},
-   {t:"form",h:"Evil Portal (fake login page, captures input)",fields:[["Portal SSID","ss","Free WiFi"],["Channel","ch","6"],["Seconds","s","60"]],mk:v=>`wifi portal "${v.ss}" ${v.ch||6} ${v.s||60}`,btn:"Start portal"},
+   {t:"form",h:"Evil Portal (fake login page, captures input)",fields:[["Portal SSID","ss","Free WiFi"],["Channel","ch","6"],["Seconds","s","60"]],sel:[["Page","tpl",[["Generic Wi-Fi login","generic"],["Airport / public Wi-Fi","airport"],["Corporate sign-in","corporate"],["Webmail session expired","webmail"],["Router firmware update","update"]]]],mk:v=>`wifi portal "${v.ss}" ${v.ch||6} ${v.s||60} ${v.tpl||"generic"}`,btn:"Start portal"},
  ]],
  ["BLE", [
    {t:"warn",h:"BLE uses the radio. 'spam' transmits popups — only use where you are authorized."},
