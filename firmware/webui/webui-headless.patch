@@ -1,0 +1,200 @@
+diff --git a/embedded_resources/web_interface/index.css b/embedded_resources/web_interface/index.css
+index bda7b42..129effb 100644
+--- a/embedded_resources/web_interface/index.css
++++ b/embedded_resources/web_interface/index.css
+@@ -18,7 +18,7 @@ html {
+ }
+ body {
+   background-color: var(--background);
+-  font-size: 12px;
++  font-size: 15px;
+   padding: 10px;
+   margin: 0;
+ }
+@@ -35,7 +35,9 @@ body {
+ .btn-action {
+   border: 1px solid var(--color);
+   background-color: transparent;
+-  padding: 2px 7px;
++  padding: 7px 12px;
++  font-size: 14px;
++  border-radius: 6px;
+   text-decoration: none;
+   text-align: center;
+ }
+@@ -96,7 +98,7 @@ svg > path {
+   top: 0;
+ }
+ .container {
+-  max-width: 800px;
++  max-width: 960px;
+   margin: auto;
+   border: 1px solid var(--color);
+ }
+@@ -582,3 +584,60 @@ svg > path {
+     width: 64px;
+   }
+ }
++
++/* ---- tabbed settings (added) ---- */
++.set-tabs {
++  display: flex;
++  gap: 6px;
++  margin-bottom: 12px;
++  flex-wrap: wrap;
++}
++.set-tab {
++  flex: 1;
++  min-width: 90px;
++  padding: 8px 10px;
++  border: 1px solid var(--color);
++  border-radius: 6px;
++  background: transparent;
++  color: var(--color);
++  cursor: pointer;
++  font-size: 14px;
++}
++.set-tab.active {
++  background: var(--color);
++  color: var(--background);
++  font-weight: 600;
++}
++.set-pane {
++  display: none;
++  flex-direction: column;
++  gap: 10px;
++}
++.set-pane.active {
++  display: flex;
++}
++.set-pane .btn-action {
++  width: 100%;
++}
++.set-note {
++  font-size: 13px;
++  opacity: 0.8;
++  line-height: 1.5;
++}
++/* ---- reconnect banner (added) ---- */
++#reconnect-banner {
++  position: fixed;
++  left: 0;
++  right: 0;
++  bottom: 0;
++  padding: 10px;
++  text-align: center;
++  background: #4a2a00;
++  color: #ffcc33;
++  font-size: 14px;
++  z-index: 9999;
++  display: none;
++}
++#reconnect-banner.show {
++  display: block;
++}
+diff --git a/embedded_resources/web_interface/index.html b/embedded_resources/web_interface/index.html
+index 5290300..55d2147 100644
+--- a/embedded_resources/web_interface/index.html
++++ b/embedded_resources/web_interface/index.html
+@@ -329,14 +329,40 @@
+       <div class="dialog settings hidden">
+         <div class="dialog-head">Settings</div>
+         <div class="dialog-body">
+-          <button
+-            class="btn-action act-cred"
+-            onclick="Dialog.show('credential')"
+-          >
+-            Change WebUI Credentials
+-          </button>
+-          <button class="btn-action act-hide-show-navigating"></button>
+-          <button class="btn-action act-reboot">Reboot</button>
++          <div class="set-tabs">
++            <button class="set-tab active" onclick="setTab(event,'set-account')">
++              Account
++            </button>
++            <button class="set-tab" onclick="setTab(event,'set-display')">
++              Display
++            </button>
++            <button class="set-tab" onclick="setTab(event,'set-system')">
++              System
++            </button>
++          </div>
++          <div class="set-pane set-account active" id="set-account">
++            <div class="set-note">
++              Sign-in used by this web interface. Change it from the defaults.
++            </div>
++            <button
++              class="btn-action act-cred"
++              onclick="Dialog.show('credential')"
++            >
++              Change WebUI Credentials
++            </button>
++          </div>
++          <div class="set-pane set-display" id="set-display">
++            <div class="set-note">
++              Controls the on-screen Navigator. This board is headless, so the
++              Navigator mirror stays blank; use Serial Cmd or the serial console
++              instead.
++            </div>
++            <button class="btn-action act-hide-show-navigating"></button>
++          </div>
++          <div class="set-pane set-system" id="set-system">
++            <div class="set-note">Restart the device.</div>
++            <button class="btn-action act-reboot">Reboot</button>
++          </div>
+         </div>
+         <div class="dialog-footer">
+           <button class="btn-action act-dialog-close act-escape">Close</button>
+@@ -695,6 +721,52 @@
+       <div class="text"></div>
+     </div>
+     <div class="upload-area hidden"></div>
++    <div id="reconnect-banner">
++      ⚠ Connection lost — a Wi-Fi function may be using the radio. Waiting for
++      the device to come back…
++    </div>
+     <script src="/index.js"></script>
++    <script>
++      // Tabbed settings dialog
++      function setTab(e, id) {
++        document
++          .querySelectorAll(".set-tab")
++          .forEach((t) => t.classList.remove("active"));
++        document
++          .querySelectorAll(".set-pane")
++          .forEach((p) => p.classList.remove("active"));
++        e.currentTarget.classList.add("active");
++        document.getElementById(id).classList.add("active");
++      }
++      // Auto-reconnect watchdog: self-heals after a Wi-Fi function frees the radio
++      (function () {
++        var banner = document.getElementById("reconnect-banner");
++        var down = false;
++        async function ping() {
++          var ctl = new AbortController();
++          var t = setTimeout(function () {
++            ctl.abort();
++          }, 3000);
++          try {
++            // any HTTP reply (even 404) means the server is reachable
++            await fetch("/__alive", { cache: "no-store", signal: ctl.signal });
++            clearTimeout(t);
++            if (down) {
++              banner.textContent = "Reconnected. Reloading…";
++              setTimeout(function () {
++                location.reload();
++              }, 600);
++            }
++            down = false;
++            banner.classList.remove("show");
++          } catch (e) {
++            clearTimeout(t);
++            down = true;
++            banner.classList.add("show");
++          }
++        }
++        setInterval(ping, 5000);
++      })();
++    </script>
+   </body>
+ </html>
